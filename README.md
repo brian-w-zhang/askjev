@@ -89,7 +89,7 @@ request it already has.
 | | Local | Production |
 |---|---|---|
 | Pipeline | Python (uv), psycopg, Polars | none: production reads a copy |
-| Database | Postgres 17 with `ltree` (tree paths), `pgvector` (search), `jsonb` (distributions) | PlanetScale Postgres, a trimmed copy loaded by `scripts/sync_prod.py` (full or delta) |
+| Database | Postgres 17 with `ltree` (tree paths), `pgvector` (search), `jsonb` (distributions) | none hosted since 2026-12-17 (PlanetScale deleted to stop the cost); a trimmed copy loads into any Postgres with `scripts/sync_prod.py` (full or delta) |
 | Embeddings | `fastembed` (ONNX) | transformers.js with the same ONNX weights, inside the search function; half-precision vectors with a 1-bit HNSW index, then an exact re-rank |
 | Jev | Vercel AI Gateway (`typesafe-ai/jev`) | the same, behind a per-visitor limit; cached answers are free |
 | Site | Next.js 16, React Three Fiber, a custom dither pass | Vercel: static portrait, atlas and case studies; read-only APIs cached at the edge |
@@ -143,5 +143,6 @@ switches take on a desktop and a phone).
 ## Setup
 `cp .env.example .env`, then set `AI_GATEWAY_API_KEY` (Jev is `typesafe-ai/jev` through the Vercel AI Gateway, the
 only model the project calls) and `DATABASE_URL` (Postgres). The site deploys to Vercel from `web/` on every push to
-`main`. Data reaches production separately: `scripts/sync_prod.py` copies the database, and
+`main`. Data reaches production separately: `scripts/sync_prod.py` copies the database (no production database
+is running now, so the site's database routes fail until one is created and synced), and
 `scripts/portrait/publish.py` uploads the portrait's and the atlas's data to Blob storage.
